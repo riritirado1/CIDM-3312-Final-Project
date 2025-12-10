@@ -1,0 +1,147 @@
+@page
+@model IT_Asset_Management.Pages.Assignments.IndexModel
+@using IT_Asset_Management.Models
+
+@{
+    ViewData["Title"] = "Asset Assignments";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="bi bi-arrow-left-right"></i> Asset Assignments</h2>
+            
+            <!-- Search and Filter Controls -->
+            <form method="get" class="search-form">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" name="SearchString" value="@Model.SearchString" 
+                                   class="form-control" placeholder="Search assignments..." />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="StatusFilter" class="form-select">
+                            <option value="">All Assignments</option>
+                            <option value="active" selected="@(Model.StatusFilter == "active")">Active</option>
+                            <option value="returned" selected="@(Model.StatusFilter == "returned")">Returned</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between mb-3">
+                <a asp-page="Create" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> New Assignment
+                </a>
+                <div>
+                    <span class="badge bg-info fs-6">@Model.Assignment.Count() assignments shown</span>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Asset</th>
+                            <th>Employee</th>
+                            <th>Assigned Date</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Condition</th>
+                            <th>Assigned By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Assignment)
+                        {
+                            <tr class="@(item.IsReturned ? "table-light" : "")">
+                                <td>
+                                    <a asp-page="/Assets/Details" asp-route-id="@item.AssetId" class="text-decoration-none">
+                                        <strong>@item.Asset.AssetName</strong><br />
+                                        <small class="text-muted">@item.Asset.Brand @item.Asset.Model</small>
+                                    </a>
+                                </td>
+                                <td>
+                                    <a asp-page="/Employees/Details" asp-route-id="@item.EmployeeId" class="text-decoration-none">
+                                        <i class="bi bi-person"></i> @item.Employee.FullName<br />
+                                        <small class="text-muted">@item.Employee.Department</small>
+                                    </a>
+                                </td>
+                                <td>@item.AssignedDate.ToString("MM/dd/yyyy")</td>
+                                <td>
+                                    @if (item.ReturnDate.HasValue)
+                                    {
+                                        @item.ReturnDate.Value.ToString("MM/dd/yyyy")
+                                    }
+                                    else
+                                    {
+                                        <em class="text-muted">Not returned</em>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsReturned)
+                                    {
+                                        <span class="badge bg-secondary">Returned</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        string conditionClass = item.Condition switch
+                                        {
+                                            AssignmentCondition.Excellent => "text-success",
+                                            AssignmentCondition.Good => "text-info",
+                                            AssignmentCondition.Fair => "text-warning",
+                                            AssignmentCondition.Poor => "text-danger",
+                                            _ => "text-secondary"
+                                        };
+                                    }
+                                    <span class="@conditionClass">@item.Condition</span>
+                                </td>
+                                <td>@item.AssignedBy</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-page="/Assets/Details" asp-route-id="@item.AssetId" class="btn btn-outline-info" title="View Asset">
+                                            <i class="bi bi-laptop"></i>
+                                        </a>
+                                        <a asp-page="/Employees/Details" asp-route-id="@item.EmployeeId" class="btn btn-outline-secondary" title="View Employee">
+                                            <i class="bi bi-person"></i>
+                                        </a>
+                                        @if (!item.IsReturned)
+                                        {
+                                            <a asp-page="./Return" asp-route-id="@item.AssignmentId" class="btn btn-outline-warning" title="Return Asset">
+                                                <i class="bi bi-arrow-return-left"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Assignment.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-3 text-muted"></i>
+                    <h4 class="text-muted">No assignments found</h4>
+                    <p class="text-muted">Try adjusting your search criteria or create a new assignment.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,117 @@
+@page
+@model IT_Asset_Management.Pages.Assignments.ReturnModel
+@using IT_Asset_Management.Models
+
+@{
+    ViewData["Title"] = "Return Asset";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4><i class="bi bi-arrow-left"></i> Return Asset</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Assignment Details -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6>Assignment Details</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Asset:</strong><br>
+                                    <i class="bi bi-laptop"></i> @Model.Assignment.Asset.AssetName<br>
+                                    <small class="text-muted">@Model.Assignment.Asset.Brand @Model.Assignment.Asset.Model</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Employee:</strong><br>
+                                    <i class="bi bi-person"></i> @Model.Assignment.Employee.FullName<br>
+                                    <small class="text-muted">@Model.Assignment.Employee.Department</small>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Assigned Date:</strong> @Model.Assignment.AssignedDate.ToString("MM/dd/yyyy")
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Assigned By:</strong> @Model.Assignment.AssignedBy
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Assignment.Notes))
+                            {
+                                <hr>
+                                <div>
+                                    <strong>Assignment Notes:</strong><br>
+                                    @Model.Assignment.Notes
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Return Form -->
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        <input type="hidden" asp-for="Assignment.AssignmentId" />
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Assignment.ReturnDate" class="form-label">
+                                        <i class="bi bi-calendar"></i> Return Date
+                                    </label>
+                                    <input asp-for="Assignment.ReturnDate" class="form-control" type="date" />
+                                    <span asp-validation-for="Assignment.ReturnDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Assignment.Condition" class="form-label">
+                                        <i class="bi bi-gear"></i> Return Condition
+                                    </label>
+                                    <select asp-for="Assignment.Condition" class="form-select">
+                                        @foreach (var condition in Enum.GetValues<AssignmentCondition>())
+                                        {
+                                            <option value="@condition" selected="@(Model.Assignment.Condition == condition)">@condition</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="Assignment.Condition" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Assignment.Notes" class="form-label">
+                                <i class="bi bi-chat-text"></i> Return Notes (Optional)
+                            </label>
+                            <textarea asp-for="Assignment.Notes" class="form-control" rows="3" 
+                                      placeholder="Enter any notes about the condition or return process..."></textarea>
+                            <span asp-validation-for="Assignment.Notes" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Important:</strong> Returning this asset will mark it as available for reassignment.
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-page="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle"></i> Process Return
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

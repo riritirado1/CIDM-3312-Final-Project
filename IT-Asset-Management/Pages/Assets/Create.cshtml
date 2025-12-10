@@ -1,0 +1,162 @@
+@page
+@model IT_Asset_Management.Pages.Assets.CreateModel
+@using IT_Asset_Management.Models
+
+@{
+    ViewData["Title"] = "Create New Asset";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-plus-circle"></i> Create New Asset
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        
+                        <div class="row">
+                            <!-- Basic Information -->
+                            <div class="col-md-6">
+                                <h5 class="text-primary mb-3">
+                                    <i class="bi bi-info-circle"></i> Basic Information
+                                </h5>
+                                
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.AssetName" class="form-label">
+                                        <span class="text-danger">*</span> Asset Name
+                                    </label>
+                                    <input asp-for="Asset.AssetName" class="form-control" placeholder="Enter descriptive asset name" />
+                                    <span asp-validation-for="Asset.AssetName" class="text-danger"></span>
+                                    <div class="form-text">Example: "Dell Laptop XPS 13" or "Conference Room Projector"</div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.AssetType" class="form-label">
+                                        <span class="text-danger">*</span> Asset Type
+                                    </label>
+                                    <select asp-for="Asset.AssetType" class="form-select">
+                                        <option value="">-- Select Asset Type --</option>
+                                        @foreach (var type in Enum.GetValues<AssetType>())
+                                        {
+                                            <option value="@type">@type</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="Asset.AssetType" class="text-danger"></span>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label asp-for="Asset.Brand" class="form-label">Brand</label>
+                                            <input asp-for="Asset.Brand" class="form-control" placeholder="e.g., Dell, HP, Apple" />
+                                            <span asp-validation-for="Asset.Brand" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label asp-for="Asset.Model" class="form-label">Model</label>
+                                            <input asp-for="Asset.Model" class="form-control" placeholder="Model number or name" />
+                                            <span asp-validation-for="Asset.Model" class="text-danger"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.SerialNumber" class="form-label">Serial Number</label>
+                                    <input asp-for="Asset.SerialNumber" class="form-control" placeholder="Unique serial number" />
+                                    <span asp-validation-for="Asset.SerialNumber" class="text-danger"></span>
+                                    <div class="form-text">Enter the manufacturer's serial number for tracking</div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.Status" class="form-label">
+                                        <span class="text-danger">*</span> Status
+                                    </label>
+                                    <select asp-for="Asset.Status" class="form-select">
+                                        @foreach (var status in Enum.GetValues<AssetStatus>())
+                                        {
+                                            <option value="@status" selected="@(status == AssetStatus.Available)">@status</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="Asset.Status" class="text-danger"></span>
+                                    <div class="form-text">New assets typically start as "Available"</div>
+                                </div>
+                            </div>
+
+                            <!-- Purchase & Warranty Information -->
+                            <div class="col-md-6">
+                                <h5 class="text-success mb-3">
+                                    <i class="bi bi-receipt"></i> Purchase & Warranty
+                                </h5>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.PurchaseDate" class="form-label">Purchase Date</label>
+                                    <input asp-for="Asset.PurchaseDate" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                    <span asp-validation-for="Asset.PurchaseDate" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.PurchaseCost" class="form-label">Purchase Cost (USD)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input asp-for="Asset.PurchaseCost" class="form-control" step="0.01" min="0" placeholder="0.00" />
+                                    </div>
+                                    <span asp-validation-for="Asset.PurchaseCost" class="text-danger"></span>
+                                    <div class="form-text">Enter the total purchase price including tax</div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.WarrantyExpiration" class="form-label">Warranty Expiration</label>
+                                    <input asp-for="Asset.WarrantyExpiration" class="form-control" type="date" value="@DateTime.Today.AddYears(3).ToString("yyyy-MM-dd")" />
+                                    <span asp-validation-for="Asset.WarrantyExpiration" class="text-danger"></span>
+                                    <div class="form-text">Default is 3 years from today - adjust as needed</div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label asp-for="Asset.Location" class="form-label">Location</label>
+                                    <input asp-for="Asset.Location" class="form-control" placeholder="Building, Floor, Room" />
+                                    <span asp-validation-for="Asset.Location" class="text-danger"></span>
+                                    <div class="form-text">Where is this asset physically located?</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="text-info mb-3">
+                                    <i class="bi bi-chat-text"></i> Additional Information
+                                </h5>
+                                <div class="form-group mb-4">
+                                    <label asp-for="Asset.Description" class="form-label">Description</label>
+                                    <textarea asp-for="Asset.Description" class="form-control" rows="4" 
+                                              placeholder="Enter detailed description including specifications, configuration notes, or other relevant information that will help with asset management..."></textarea>
+                                    <span asp-validation-for="Asset.Description" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-page="./Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Create Asset
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,266 @@
+@page
+@model IT_Asset_Management.Pages.Assets.DetailsModel
+@using IT_Asset_Management.Models
+
+@{
+    ViewData["Title"] = "Asset Details";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Asset Overview Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-laptop"></i> @Model.Asset.AssetName
+                        </h4>
+                        @{
+                            string statusClass = Model.Asset.Status switch
+                            {
+                                AssetStatus.Available => "bg-success",
+                                AssetStatus.Assigned => "bg-warning",
+                                AssetStatus.Maintenance => "bg-info",
+                                AssetStatus.Retired => "bg-danger",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @statusClass fs-6">@Model.Asset.Status</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted">Type:</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@Model.Asset.AssetType</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Brand:</td>
+                                    <td>@Model.Asset.Brand</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Model:</td>
+                                    <td>@Model.Asset.Model</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Serial Number:</td>
+                                    <td><code>@Model.Asset.SerialNumber</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Location:</td>
+                                    <td><i class="bi bi-geo-alt"></i> @Model.Asset.Location</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold text-muted">Purchase Date:</td>
+                                    <td>@Model.Asset.PurchaseDate.ToString("MM/dd/yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Purchase Cost:</td>
+                                    <td class="text-success fw-bold">@Model.Asset.PurchaseCost.ToString("C", new System.Globalization.CultureInfo("en-US"))</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold text-muted">Warranty Expires:</td>
+                                    <td>
+                                        @Model.Asset.WarrantyExpiration.ToString("MM/dd/yyyy")
+                                        @if (Model.Asset.WarrantyExpiration <= DateTime.Today.AddDays(90))
+                                        {
+                                            <span class="badge bg-warning ms-2">Expiring Soon</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.Asset.Description))
+                    {
+                        <hr>
+                        <div>
+                            <h6 class="text-muted">Description:</h6>
+                            <p class="mb-0">@Model.Asset.Description</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Assignment History Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Assignment History</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Asset.Assignments.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Assigned Date</th>
+                                        <th>Return Date</th>
+                                        <th>Condition</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var assignment in Model.Asset.Assignments.OrderByDescending(a => a.AssignedDate))
+                                    {
+                                        <tr class="@(assignment.IsReturned ? "" : "table-warning")">
+                                            <td>
+                                                <a asp-page="/Employees/Details" asp-route-id="@assignment.EmployeeId" class="text-decoration-none">
+                                                    <i class="bi bi-person"></i> @assignment.Employee.FullName
+                                                </a><br>
+                                                <small class="text-muted">@assignment.Employee.Department</small>
+                                            </td>
+                                            <td>@assignment.AssignedDate.ToString("MM/dd/yyyy")</td>
+                                            <td>
+                                                @if (assignment.ReturnDate.HasValue)
+                                                {
+                                                    @assignment.ReturnDate.Value.ToString("MM/dd/yyyy")
+                                                }
+                                                else
+                                                {
+                                                    <em class="text-muted">Still assigned</em>
+                                                }
+                                            </td>
+                                            <td>
+                                                @{
+                                                    string conditionClass = assignment.Condition switch
+                                                    {
+                                                        AssignmentCondition.Excellent => "text-success",
+                                                        AssignmentCondition.Good => "text-info", 
+                                                        AssignmentCondition.Fair => "text-warning",
+                                                        AssignmentCondition.Poor => "text-danger",
+                                                        _ => "text-secondary"
+                                                    };
+                                                }
+                                                <span class="@conditionClass fw-bold">@assignment.Condition</span>
+                                            </td>
+                                            <td>
+                                                @if (assignment.IsReturned)
+                                                {
+                                                    <span class="badge bg-secondary">Returned</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Active</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <h6 class="text-muted mt-2">No Assignment History</h6>
+                            <p class="text-muted">This asset has never been assigned to an employee.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Current Assignment Card -->
+            @{
+                var currentAssignment = Model.Asset.Assignments.FirstOrDefault(a => !a.IsReturned);
+            }
+            @if (currentAssignment != null)
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0"><i class="bi bi-person-check"></i> Currently Assigned To</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center">
+                            <i class="bi bi-person-circle display-4 text-primary"></i>
+                            <h5 class="mt-2">@currentAssignment.Employee.FullName</h5>
+                            <p class="text-muted">@currentAssignment.Employee.Department</p>
+                            <p class="text-muted">
+                                <small>
+                                    <i class="bi bi-calendar"></i> Assigned: @currentAssignment.AssignedDate.ToString("MM/dd/yyyy")
+                                </small>
+                            </p>
+                            <a asp-page="/Employees/Details" asp-route-id="@currentAssignment.EmployeeId" class="btn btn-outline-primary btn-sm">
+                                View Employee
+                            </a>
+                            <a asp-page="/Assignments/Return" asp-route-id="@currentAssignment.AssignmentId" class="btn btn-outline-warning btn-sm">
+                                Return Asset
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else if (Model.Asset.Status == AssetStatus.Available)
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="bi bi-check-circle"></i> Available for Assignment</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <i class="bi bi-check-circle display-4 text-success"></i>
+                        <p class="mt-2 mb-3">This asset is ready to be assigned to an employee.</p>
+                        <a asp-page="/Assignments/Create" asp-route-assetId="@Model.Asset.AssetId" class="btn btn-success">
+                            <i class="bi bi-plus-circle"></i> Assign Asset
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <!-- Actions Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0"><i class="bi bi-gear"></i> Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-page="./Edit" asp-route-id="@Model.Asset.AssetId" class="btn btn-primary">
+                            <i class="bi bi-pencil"></i> Edit Asset
+                        </a>
+                        @if (Model.Asset.Status == AssetStatus.Available)
+                        {
+                            <a asp-page="/Assignments/Create" asp-route-assetId="@Model.Asset.AssetId" class="btn btn-success">
+                                <i class="bi bi-arrow-right"></i> Assign to Employee
+                            </a>
+                        }
+                        <a asp-page="./Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Assets
+                        </a>
+                        <hr>
+                        <a asp-page="./Delete" asp-route-id="@Model.Asset.AssetId" class="btn btn-outline-danger">
+                            <i class="bi bi-trash"></i> Delete Asset
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Asset Information Card -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Asset Information</h6>
+                </div>
+                <div class="card-body">
+                    <small class="text-muted">
+                        <strong>Asset ID:</strong> @Model.Asset.AssetId<br>
+                        <strong>Days Since Purchase:</strong> @((DateTime.Today - Model.Asset.PurchaseDate).Days) days<br>
+                        <strong>Warranty Days Remaining:</strong> @((Model.Asset.WarrantyExpiration - DateTime.Today).Days) days<br>
+                        <strong>Total Assignments:</strong> @Model.Asset.Assignments.Count()
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,262 @@
+@page
+@model IT_Asset_Management.Pages.Assets.IndexModel
+@using IT_Asset_Management.Models
+
+@{
+    ViewData["Title"] = "Assets";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="bi bi-laptop"></i> IT Assets</h2>
+            
+            <!-- Search and Filter Controls -->
+            <form method="get" class="search-form">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" name="SearchString" value="@Model.SearchString" 
+                                   class="form-control" placeholder="Search assets..." />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="StatusFilter" class="form-select">
+                            <option value="">All Statuses</option>
+                            @foreach (var status in Enum.GetValues<AssetStatus>())
+                            {
+                                <option value="@status" selected="@(Model.StatusFilter == status.ToString())">@status</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="TypeFilter" class="form-select">
+                            <option value="">All Types</option>
+                            @foreach (var type in Enum.GetValues<AssetType>())
+                            {
+                                <option value="@type" selected="@(Model.TypeFilter == type.ToString())">@type</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" name="SortOrder" value="@Model.SortOrder" />
+                <input type="hidden" name="PageIndex" value="1" />
+            </form>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between mb-3">
+                <a asp-page="Create" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Add New Asset
+                </a>
+                <a asp-page="/Assignments/Index" class="btn btn-info">
+                    <i class="bi bi-arrow-left-right"></i> View Assignments
+                </a>
+            </div>
+
+            <!-- Results Table -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>
+                                <a asp-page="./Index" 
+                                   asp-route-sortOrder="@Model.NameSort"
+                                   asp-route-searchString="@Model.SearchString"
+                                   asp-route-statusFilter="@Model.StatusFilter"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-pageIndex="@Model.PageIndex"
+                                   class="text-white text-decoration-none">
+                                    @Html.DisplayNameFor(model => model.Asset[0].AssetName)
+                                    @if (Model.SortOrder == "name_desc")
+                                    {
+                                        <i class="bi bi-caret-down-fill"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-caret-up-fill"></i>
+                                    }
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-page="./Index" 
+                                   asp-route-sortOrder="@Model.TypeSort"
+                                   asp-route-searchString="@Model.SearchString"
+                                   asp-route-statusFilter="@Model.StatusFilter"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-pageIndex="@Model.PageIndex"
+                                   class="text-white text-decoration-none">
+                                    Type
+                                    @if (Model.SortOrder == "type_asc")
+                                    {
+                                        <i class="bi bi-caret-up-fill"></i>
+                                    }
+                                    else if (Model.SortOrder == "type_desc")
+                                    {
+                                        <i class="bi bi-caret-down-fill"></i>
+                                    }
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-page="./Index" 
+                                   asp-route-sortOrder="@Model.StatusSort"
+                                   asp-route-searchString="@Model.SearchString"
+                                   asp-route-statusFilter="@Model.StatusFilter"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-pageIndex="@Model.PageIndex"
+                                   class="text-white text-decoration-none">
+                                    Status
+                                    @if (Model.SortOrder == "status_asc")
+                                    {
+                                        <i class="bi bi-caret-up-fill"></i>
+                                    }
+                                    else if (Model.SortOrder == "status_desc")
+                                    {
+                                        <i class="bi bi-caret-down-fill"></i>
+                                    }
+                                </a>
+                            </th>
+                            <th>Brand</th>
+                            <th>Serial Number</th>
+                            <th>
+                                <a asp-page="./Index" 
+                                   asp-route-sortOrder="@Model.CostSort"
+                                   asp-route-searchString="@Model.SearchString"
+                                   asp-route-statusFilter="@Model.StatusFilter"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-pageIndex="@Model.PageIndex"
+                                   class="text-white text-decoration-none">
+                                    Cost
+                                    @if (Model.SortOrder == "cost_asc")
+                                    {
+                                        <i class="bi bi-caret-up-fill"></i>
+                                    }
+                                    else if (Model.SortOrder == "cost_desc")
+                                    {
+                                        <i class="bi bi-caret-down-fill"></i>
+                                    }
+                                </a>
+                            </th>
+                            <th>Location</th>
+                            <th>Current Assignment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Asset)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.AssetName</strong><br />
+                                    <small class="text-muted">@item.Model</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">@item.AssetType</span>
+                                </td>
+                                <td>
+                                    @{
+                                        string statusClass = item.Status switch
+                                        {
+                                            AssetStatus.Available => "bg-success",
+                                            AssetStatus.Assigned => "bg-warning",
+                                            AssetStatus.Maintenance => "bg-info",
+                                            AssetStatus.Retired => "bg-danger",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @statusClass">@item.Status</span>
+                                </td>
+                                <td>@item.Brand</td>
+                                <td><code>@item.SerialNumber</code></td>
+                                <td>@item.PurchaseCost.ToString("C", new System.Globalization.CultureInfo("en-US"))</td>
+                                <td>@item.Location</td>
+                                <td>
+                                    @{
+                                        var currentAssignment = item.Assignments.FirstOrDefault(a => !a.IsReturned);
+                                    }
+                                    @if (currentAssignment != null)
+                                    {
+                                        <a asp-page="/Employees/Details" asp-route-id="@currentAssignment.EmployeeId" class="text-decoration-none">
+                                            <i class="bi bi-person"></i> @currentAssignment.Employee.FullName
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <em class="text-muted">Unassigned</em>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-page="./Details" asp-route-id="@item.AssetId" class="btn btn-outline-info" title="Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-page="./Edit" asp-route-id="@item.AssetId" class="btn btn-outline-primary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-page="/Assignments/Create" asp-route-assetId="@item.AssetId" class="btn btn-outline-success" title="Assign">
+                                            <i class="bi bi-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                            <a asp-page="./Index"
+                               asp-route-sortOrder="@Model.SortOrder"
+                               asp-route-searchString="@Model.SearchString"
+                               asp-route-statusFilter="@Model.StatusFilter"
+                               asp-route-typeFilter="@Model.TypeFilter"
+                               asp-route-pageIndex="@(Model.PageIndex - 1)"
+                               class="page-link">
+                                <i class="bi bi-chevron-left"></i> Previous
+                            </a>
+                        </li>
+
+                        @for (int i = Math.Max(1, Model.PageIndex - 2); i <= Math.Min(Model.TotalPages, Model.PageIndex + 2); i++)
+                        {
+                            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                                <a asp-page="./Index"
+                                   asp-route-sortOrder="@Model.SortOrder"
+                                   asp-route-searchString="@Model.SearchString"
+                                   asp-route-statusFilter="@Model.StatusFilter"
+                                   asp-route-typeFilter="@Model.TypeFilter"
+                                   asp-route-pageIndex="@i"
+                                   class="page-link">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                            <a asp-page="./Index"
+                               asp-route-sortOrder="@Model.SortOrder"
+                               asp-route-searchString="@Model.SearchString"
+                               asp-route-statusFilter="@Model.StatusFilter"
+                               asp-route-typeFilter="@Model.TypeFilter"
+                               asp-route-pageIndex="@(Model.PageIndex + 1)"
+                               class="page-link">
+                                Next <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <div class="text-center text-muted">
+                    Page @Model.PageIndex of @Model.TotalPages
+                </div>
+            }
+        </div>
+    </div>
+</div>

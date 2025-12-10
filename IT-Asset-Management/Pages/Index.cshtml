@@ -1,0 +1,99 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "IT Asset Management System";
+}
+
+<div class="hero-section bg-primary text-white text-center py-5 mb-4">
+    <div class="container">
+        <h1 class="display-2"><i class="bi bi-gear-fill"></i> IT Asset Management</h1>
+        <p class="lead">Streamline your IT asset tracking and management</p>
+        <a href="/Assets" class="btn btn-light btn-lg me-2"><i class="bi bi-laptop"></i> View Assets</a>
+        <a href="/Employees" class="btn btn-outline-light btn-lg"><i class="bi bi-people"></i> View Employees</a>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Statistics Cards -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-laptop text-primary"></i></h5>
+                    <h3 class="text-primary">@Model.TotalAssets</h3>
+                    <p class="card-text">Total Assets</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-check-circle text-success"></i></h5>
+                    <h3 class="text-success">@Model.AvailableAssets</h3>
+                    <p class="card-text">Available</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-person-check text-warning"></i></h5>
+                    <h3 class="text-warning">@Model.AssignedAssets</h3>
+                    <p class="card-text">Assigned</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-people text-info"></i></h5>
+                    <h3 class="text-info">@Model.TotalEmployees</h3>
+                    <p class="card-text">Employees</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Carousel -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">System Features</h2>
+            <div id="featuresCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#featuresCarousel" data-bs-slide-to="0" class="active"></button>
+                    <button type="button" data-bs-target="#featuresCarousel" data-bs-slide-to="1"></button>
+                    <button type="button" data-bs-target="#featuresCarousel" data-bs-slide-to="2"></button>
+                </div>
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <div class="d-block w-100 bg-light p-5 text-center">
+                            <i class="bi bi-search display-3 text-primary"></i>
+                            <h3>Search & Filter</h3>
+                            <p>Quickly find assets and employees with powerful search and filtering capabilities.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="d-block w-100 bg-light p-5 text-center">
+                            <i class="bi bi-arrow-left-right display-3 text-success"></i>
+                            <h3>Asset Assignment</h3>
+                            <p>Easily assign and reassign assets to employees with full tracking history.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="d-block w-100 bg-light p-5 text-center">
+                            <i class="bi bi-graph-up display-3 text-warning"></i>
+                            <h3>Reporting & Analytics</h3>
+                            <p>Generate comprehensive reports on asset utilization and employee assignments.</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#featuresCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#featuresCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

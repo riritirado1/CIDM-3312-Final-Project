@@ -1,0 +1,192 @@
+@page
+@model IT_Asset_Management.Pages.Employees.EditModel
+
+@{
+    ViewData["Title"] = "Edit Employee";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <h2><i class="bi bi-pencil-square"></i> Edit Employee</h2>
+            
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <input type="hidden" asp-for="Employee.EmployeeId" />
+                
+                <!-- Personal Information Section -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-person"></i> Personal Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.FirstName" class="form-label">
+                                        <span class="text-danger">*</span> First Name
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                        <input asp-for="Employee.FirstName" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="Employee.FirstName" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.LastName" class="form-label">
+                                        <span class="text-danger">*</span> Last Name
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                        <input asp-for="Employee.LastName" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="Employee.LastName" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.Email" class="form-label">
+                                        <span class="text-danger">*</span> Email Address
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                        <input asp-for="Employee.Email" class="form-control" type="email" />
+                                    </div>
+                                    <span asp-validation-for="Employee.Email" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.PhoneNumber" class="form-label">Phone Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                        <input asp-for="Employee.PhoneNumber" class="form-control" placeholder="(555) 123-4567" />
+                                    </div>
+                                    <span asp-validation-for="Employee.PhoneNumber" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employment Information Section -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="bi bi-briefcase"></i> Employment Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.EmployeeNumber" class="form-label">Employee Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                                        <input asp-for="Employee.EmployeeNumber" class="form-control" readonly />
+                                    </div>
+                                    <span asp-validation-for="Employee.EmployeeNumber" class="text-danger"></span>
+                                    <div class="form-text">Employee number cannot be changed</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.HireDate" class="form-label">Hire Date</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                                        <input asp-for="Employee.HireDate" class="form-control" type="date" />
+                                    </div>
+                                    <span asp-validation-for="Employee.HireDate" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.Department" class="form-label">
+                                        <span class="text-danger">*</span> Department
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-building"></i></span>
+                                        <select asp-for="Employee.Department" class="form-select">
+                                            <option value="">Select Department</option>
+                                            <option value="Information Technology">Information Technology</option>
+                                            <option value="Human Resources">Human Resources</option>
+                                            <option value="Finance">Finance</option>
+                                            <option value="Marketing">Marketing</option>
+                                            <option value="Sales">Sales</option>
+                                            <option value="Operations">Operations</option>
+                                            <option value="Legal">Legal</option>
+                                            <option value="Accounting">Accounting</option>
+                                        </select>
+                                    </div>
+                                    <span asp-validation-for="Employee.Department" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.JobTitle" class="form-label">Job Title</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                                        <input asp-for="Employee.JobTitle" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="Employee.JobTitle" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Employee.ManagerId" class="form-label">Manager</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-person-up"></i></span>
+                                        <select asp-for="Employee.ManagerId" class="form-select" asp-items="ViewBag.ManagerId">
+                                            <option value="">No Manager</option>
+                                        </select>
+                                    </div>
+                                    <span asp-validation-for="Employee.ManagerId" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Employment Status</label>
+                                    <div class="form-check form-switch">
+                                        <input asp-for="Employee.IsActive" class="form-check-input" type="checkbox" role="switch" />
+                                        <label asp-for="Employee.IsActive" class="form-check-label">
+                                            Active Employee
+                                        </label>
+                                    </div>
+                                    <div class="form-text">Inactive employees cannot be assigned new assets</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between">
+                    <a asp-page="./Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Cancel
+                    </a>
+                    <div>
+                        <a asp-page="./Details" asp-route-id="@Model.Employee.EmployeeId" class="btn btn-outline-info me-2">
+                            <i class="bi bi-eye"></i> View Details
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

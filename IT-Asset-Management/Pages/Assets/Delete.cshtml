@@ -1,0 +1,160 @@
+@page
+@model IT_Asset_Management.Pages.Assets.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Asset";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Warning Header -->
+            <div class="alert alert-warning border-warning">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill fs-3 text-warning me-3"></i>
+                    <div>
+                        <h4 class="alert-heading mb-1">Confirm Asset Deletion</h4>
+                        <p class="mb-0">This action cannot be undone. Please review the asset details before proceeding.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Asset Details Card -->
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-laptop"></i> Asset to be Deleted
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Basic Information -->
+                        <div class="col-md-6">
+                            <h6 class="text-primary border-bottom pb-2 mb-3">
+                                <i class="bi bi-info-circle"></i> Basic Information
+                            </h6>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Asset Name</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                    @Model.Asset.AssetName
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Asset Type</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                    <span class="badge bg-secondary">@Model.Asset.AssetType</span>
+                                </p>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold text-secondary">Brand</label>
+                                        <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                            @(Model.Asset.Brand ?? "Not specified")
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold text-secondary">Model</label>
+                                        <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                            @(Model.Asset.Model ?? "Not specified")
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Serial Number</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light font-monospace">
+                                    @(Model.Asset.SerialNumber ?? "Not specified")
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Purchase & Status Information -->
+                        <div class="col-md-6">
+                            <h6 class="text-success border-bottom pb-2 mb-3">
+                                <i class="bi bi-receipt"></i> Purchase & Status
+                            </h6>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Purchase Date</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                    @Model.Asset.PurchaseDate.ToString("MMM dd, yyyy")
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Purchase Cost</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                    @Model.Asset.PurchaseCost.ToString("C")
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Warranty Expiration</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                    @Model.Asset.WarrantyExpiration.ToString("MMM dd, yyyy")
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Current Status</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                    @{
+                                        var statusClass = Model.Asset.Status switch
+                                        {
+                                            Models.AssetStatus.Available => "bg-success",
+                                            Models.AssetStatus.Assigned => "bg-warning",
+                                            Models.AssetStatus.Maintenance => "bg-info",
+                                            Models.AssetStatus.Retired => "bg-secondary",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @statusClass">@Model.Asset.Status</span>
+                                </p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">Location</label>
+                                <p class="form-control-plaintext border rounded px-3 py-2 bg-light">
+                                    @(Model.Asset.Location ?? "Not specified")
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Asset.Description))
+                    {
+                        <!-- Description -->
+                        <div class="row">
+                            <div class="col-12">
+                                <h6 class="text-info border-bottom pb-2 mb-3">
+                                    <i class="bi bi-chat-text"></i> Description
+                                </h6>
+                                <div class="border rounded px-3 py-3 bg-light">
+                                    <p class="mb-0">@Model.Asset.Description</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <form method="post" class="d-inline">
+                        <input type="hidden" asp-for="Asset.AssetId" />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-page="./Index" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <div class="text-end">
+                                <p class="text-muted small mb-2">This action cannot be undone</p>
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="bi bi-trash3"></i> Permanently Delete Asset
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

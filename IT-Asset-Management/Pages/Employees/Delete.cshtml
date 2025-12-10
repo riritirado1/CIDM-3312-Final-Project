@@ -1,0 +1,296 @@
+@page
+@model IT_Asset_Management.Pages.Employees.DeleteModel
+
+@{
+    ViewData["Title"] = "Delete Employee";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <!-- Warning Header -->
+            <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-1">Confirm Employee Deletion</h5>
+                    <p class="mb-0">This action cannot be undone. Please review the employee information carefully before proceeding.</p>
+                </div>
+            </div>
+
+            <!-- Employee Information Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-x text-danger"></i> 
+                        Employee to be deleted: @Model.Employee?.FullName
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Personal Information -->
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-person"></i> Personal Information
+                            </h6>
+                            <dl class="row">
+                                <dt class="col-5">Full Name:</dt>
+                                <dd class="col-7">
+                                    <strong>@Model.Employee?.FirstName @Model.Employee?.LastName</strong>
+                                </dd>
+                                <dt class="col-5">Email:</dt>
+                                <dd class="col-7">
+                                    <a href="mailto:@Model.Employee?.Email">@Model.Employee?.Email</a>
+                                </dd>
+                                <dt class="col-5">Phone:</dt>
+                                <dd class="col-7">
+                                    @(string.IsNullOrEmpty(Model.Employee?.PhoneNumber) ? "Not provided" : Model.Employee.PhoneNumber)
+                                </dd>
+                            </dl>
+                        </div>
+
+                        <!-- Employment Information -->
+                        <div class="col-md-6">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-briefcase"></i> Employment Information
+                            </h6>
+                            <dl class="row">
+                                <dt class="col-5">Employee ID:</dt>
+                                <dd class="col-7">
+                                    <code>@Model.Employee?.EmployeeNumber</code>
+                                </dd>
+                                <dt class="col-5">Department:</dt>
+                                <dd class="col-7">@Model.Employee?.Department</dd>
+                                <dt class="col-5">Job Title:</dt>
+                                <dd class="col-7">
+                                    @(string.IsNullOrEmpty(Model.Employee?.JobTitle) ? "Not specified" : Model.Employee.JobTitle)
+                                </dd>
+                                <dt class="col-5">Hire Date:</dt>
+                                <dd class="col-7">@Model.Employee?.HireDate.ToString("MMM dd, yyyy")</dd>
+                                <dt class="col-5">Status:</dt>
+                                <dd class="col-7">
+                                    @if (Model.Employee?.IsActive == true)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </dd>
+                                <dt class="col-5">Manager:</dt>
+                                <dd class="col-7">
+                                    @if (Model.Employee?.Manager != null)
+                                    {
+                                        <span>@Model.Employee.Manager.FullName</span>
+                                        <br><small class="text-muted">@Model.Employee.Manager.Department</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No manager assigned</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Impact Assessment -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0">
+                                <i class="bi bi-laptop"></i> Asset Assignments
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            @{
+                                var activeAssignments = Model.Employee?.Assignments?.Where(a => !a.IsReturned)?.Count() ?? 0;
+                                var totalAssignments = Model.Employee?.Assignments?.Count() ?? 0;
+                            }
+                            
+                            @if (activeAssignments > 0)
+                            {
+                                <div class="text-warning">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    <strong>@activeAssignments active assignment(s)</strong>
+                                </div>
+                                <p class="mb-2 small">This employee has assets that need to be returned before deletion.</p>
+                                <a asp-page="/Assignments/Index" asp-route-searchString="@Model.Employee?.FullName" 
+                                   class="btn btn-warning btn-sm">
+                                    <i class="bi bi-eye"></i> View Assignments
+                                </a>
+                            }
+                            else if (totalAssignments > 0)
+                            {
+                                <div class="text-success">
+                                    <i class="bi bi-check-circle"></i>
+                                    No active assignments
+                                </div>
+                                <p class="mb-0 small">@totalAssignments historical assignment(s) will remain in the system for audit purposes.</p>
+                            }
+                            else
+                            {
+                                <div class="text-muted">
+                                    <i class="bi bi-info-circle"></i>
+                                    No asset assignments
+                                </div>
+                                <p class="mb-0 small">This employee has never been assigned any assets.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0">
+                                <i class="bi bi-people"></i> Team Management
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            @{
+                                var subordinateCount = Model.Employee?.Subordinates?.Count() ?? 0;
+                            }
+                            
+                            @if (subordinateCount > 0)
+                            {
+                                <div class="text-warning">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    <strong>@subordinateCount subordinate(s)</strong>
+                                </div>
+                                <p class="mb-2 small">These employees will need a new manager assigned.</p>
+                                <div class="small">
+                                    @foreach (var subordinate in Model.Employee.Subordinates.Take(3))
+                                    {
+                                        <span class="badge bg-light text-dark me-1">@subordinate.FullName</span>
+                                    }
+                                    @if (subordinateCount > 3)
+                                    {
+                                        <span class="text-muted">and @(subordinateCount - 3) more...</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-success">
+                                    <i class="bi bi-check-circle"></i>
+                                    No subordinates
+                                </div>
+                                <p class="mb-0 small">This employee does not manage any other employees.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deletion Form -->
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="mb-0">
+                        <i class="bi bi-trash"></i> Confirm Deletion
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (activeAssignments > 0)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Cannot delete employee with active asset assignments.</strong>
+                            Please return all assigned assets before attempting to delete this employee.
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a asp-page="./Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to List
+                            </a>
+                            <a asp-page="/Assignments/Index" asp-route-searchString="@Model.Employee?.FullName" 
+                               class="btn btn-warning">
+                                <i class="bi bi-laptop"></i> Manage Assignments
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="mb-3">
+                            Type <strong>"DELETE"</strong> in the box below to confirm you want to permanently delete 
+                            <strong>@Model.Employee?.FullName</strong> from the system.
+                        </p>
+                        
+                        <form method="post" id="deleteForm">
+                            <input type="hidden" asp-for="Employee.EmployeeId" />
+                            
+                            <div class="mb-3">
+                                <input type="text" id="confirmText" class="form-control" 
+                                       placeholder="Type DELETE to confirm" required 
+                                       pattern="DELETE" title="You must type DELETE exactly" />
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <a asp-page="./Index" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> Cancel
+                                </a>
+                                <div>
+                                    <a asp-page="./Details" asp-route-id="@Model.Employee?.EmployeeId" 
+                                       class="btn btn-outline-info me-2">
+                                        <i class="bi bi-eye"></i> View Details
+                                    </a>
+                                    <button type="submit" id="deleteButton" class="btn btn-danger" disabled>
+                                        <i class="bi bi-trash"></i> Delete Employee
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const confirmText = document.getElementById('confirmText');
+            const deleteButton = document.getElementById('deleteButton');
+            const deleteForm = document.getElementById('deleteForm');
+
+            if (confirmText && deleteButton) {
+                confirmText.addEventListener('input', function() {
+                    if (this.value === 'DELETE') {
+                        deleteButton.disabled = false;
+                        deleteButton.classList.remove('btn-secondary');
+                        deleteButton.classList.add('btn-danger');
+                    } else {
+                        deleteButton.disabled = true;
+                        deleteButton.classList.remove('btn-danger');
+                        deleteButton.classList.add('btn-secondary');
+                    }
+                });
+
+                deleteForm.addEventListener('submit', function(e) {
+                    if (confirmText.value !== 'DELETE') {
+                        e.preventDefault();
+                        alert('You must type "DELETE" to confirm the deletion.');
+                        return false;
+                    }
+                    
+                    const confirmed = confirm(
+                        `Are you absolutely sure you want to delete ${document.querySelector('strong').textContent}?\n\n` +
+                        `This action cannot be undone and will permanently remove:\n` +
+                        `• Employee record and all personal information\n` +
+                        `• Employment history and relationships\n` +
+                        `• Access to all systems and applications\n\n` +
+                        `Click OK to proceed with deletion or Cancel to abort.`
+                    );
+                    
+                    if (!confirmed) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+            }
+        });
+    </script>
+}

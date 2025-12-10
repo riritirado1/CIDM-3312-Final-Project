@@ -1,0 +1,195 @@
+@page
+@model IT_Asset_Management.Pages.Employees.IndexModel
+@using IT_Asset_Management.Models
+
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="bi bi-people"></i> Employees</h2>
+            
+            <!-- Search and Filter Controls -->
+            <form method="get" class="search-form">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input type="text" name="SearchString" value="@ViewData["CurrentFilter"]" 
+                                   class="form-control" placeholder="Search employees..." />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="DepartmentFilter" class="form-select">
+                            <option value="">All Departments</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Human Resources">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Legal">Legal</option>
+                            <option value="Accounting">Accounting</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="StatusFilter" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="active">Active Only</option>
+                            <option value="inactive">Inactive Only</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                        <a href="@Url.Page("./Index")" class="btn btn-outline-secondary">
+                            <i class="bi bi-x"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between mb-3">
+                <a asp-page="Create" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Add New Employee
+                </a>
+                <div>
+                    <span class="badge bg-info fs-6">@Model.Employee.Count() employees shown</span>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department & Title</th>
+                            <th>Contact Information</th>
+                            <th>Hire Date</th>
+                            <th>Manager</th>
+                            <th>Current Assets</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Employee)
+                        {
+                            <tr class="@(item.IsActive ? "" : "table-secondary")">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <i class="bi bi-person-circle display-6 text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <strong>@item.FullName</strong><br>
+                                            <small class="text-muted">ID: @item.EmployeeNumber</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong>@item.Department</strong><br>
+                                    <small class="text-muted">@item.JobTitle</small>
+                                </td>
+                                <td>
+                                    <div>
+                                        <i class="bi bi-envelope"></i> 
+                                        <a href="mailto:@item.Email" class="text-decoration-none">@item.Email</a><br>
+                                        @if (!string.IsNullOrEmpty(item.PhoneNumber))
+                                        {
+                                            <i class="bi bi-telephone"></i> @item.PhoneNumber
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @item.HireDate.ToString("MM/dd/yyyy")<br>
+                                    <small class="text-muted">@((DateTime.Today - item.HireDate).Days / 365) years</small>
+                                </td>
+                                <td>
+                                    @if (item.Manager != null)
+                                    {
+                                        <a asp-page="./Details" asp-route-id="@item.Manager.EmployeeId" class="text-decoration-none">
+                                            <i class="bi bi-person-badge"></i> @item.Manager.FullName
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <em class="text-muted">No manager</em>
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        var activeAssignments = item.Assignments?.Where(a => !a.IsReturned)?.Count() ?? 0;
+                                    }
+                                    @if (activeAssignments > 0)
+                                    {
+                                        <a asp-page="/Assignments/Index" asp-route-searchString="@item.FullName" class="text-decoration-none">
+                                            <i class="bi bi-laptop"></i> @activeAssignments assets
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No assets</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a asp-page="./Details" asp-route-id="@item.EmployeeId" class="btn btn-outline-info" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-page="./Edit" asp-route-id="@item.EmployeeId" class="btn btn-outline-primary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        @if (item.IsActive)
+                                        {
+                                            <a asp-page="/Assignments/Create" asp-route-employeeId="@item.EmployeeId" class="btn btn-outline-success" title="Assign Asset">
+                                                <i class="bi bi-plus"></i>
+                                            </a>
+                                        }
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" title="More actions">
+                                                <i class="bi bi-three-dots"></i>
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" asp-page="./Delete" asp-route-id="@item.EmployeeId">
+                                                    <i class="bi bi-trash text-danger"></i> Delete
+                                                </a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Employee.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-person-x display-3 text-muted"></i>
+                    <h4 class="text-muted">No employees found</h4>
+                    <p class="text-muted">Try adjusting your search criteria or add a new employee.</p>
+                    <a asp-page="Create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add First Employee
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
